@@ -1,6 +1,8 @@
 use std::ffi::CString;
 use std::path::Path;
 
+use libxml::bindings::xmlFreeDoc;
+
 use crate::bindings::{xsltParseStylesheetDoc, xsltParseStylesheetFile};
 use crate::libxml::bindings::xmlReadMemory;
 use crate::register_exslt;
@@ -47,8 +49,14 @@ pub fn parse_bytes(file_string_as_bytes: Vec<u8>, url: &str) -> Result<Styleshee
 
         let xml = xmlReadMemory(file, xsl_file_string_len, url, std::ptr::null::<libc::c_char>(), 0);
 
+        if xml.is_null() {
+            return Err("Failed to parse XML from memory".to_string());
+        }
         let ptr = xsltParseStylesheetDoc(xml);
-
+        if ptr.is_null() {
+            xmlFreeDoc(xml);
+            return Err("Failed to parse stylesheet from XML document".to_string());
+        }
         Ok(Stylesheet { ptr })
     }
 }

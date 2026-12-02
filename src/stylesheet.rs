@@ -120,3 +120,13 @@ impl Stylesheet {
     }
   }
 }
+
+impl Drop for Stylesheet{
+    fn drop(&mut self){
+        if !self.ptr.is_null(){
+            unsafe{
+                xsltFreeStylesheet(self.ptr);
+            }
+        }
+    }
+}
